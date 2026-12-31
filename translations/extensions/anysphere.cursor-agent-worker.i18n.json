@@ -6,8 +6,7 @@
   "version": "1.0.0",
   "contents": {
     "package": {
-      "displayName": "Cursor 影子工作区",
-      "description": "管理一个隐藏的本地窗口，供 AI 智能体在向你展示代码前先细化修改。"
+      "description": "在扩展启动时安装并运行 {productName} 智能体工作进程"
     }
   }
 }

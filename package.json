@@ -2,7 +2,7 @@
   "name": "cursor-zh-cn-pack",
   "displayName": "Cursor 简体中文语言包",
   "description": "为 Cursor 专用扩展和私有界面提供简体中文补充翻译；VS Code 基础翻译由官方中文语言包处理。",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "publisher": "LoosePrince",
   "license": "MIT",
   "repository": {
@@ -32,8 +32,92 @@
             "path": "./translations/extensions/anysphere.cursor-retrieval.i18n.json"
           },
           {
-            "id": "anysphere.cursor-shadow-workspace",
-            "path": "./translations/extensions/anysphere.cursor-shadow-workspace.i18n.json"
+            "id": "anysphere.cursor-agent-exec",
+            "path": "./translations/extensions/anysphere.cursor-agent-exec.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-agent-host",
+            "path": "./translations/extensions/anysphere.cursor-agent-host.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-agent-worker",
+            "path": "./translations/extensions/anysphere.cursor-agent-worker.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-checkout",
+            "path": "./translations/extensions/anysphere.cursor-checkout.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-commits",
+            "path": "./translations/extensions/anysphere.cursor-commits.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-deeplink",
+            "path": "./translations/extensions/anysphere.cursor-deeplink.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-explorer",
+            "path": "./translations/extensions/anysphere.cursor-explorer.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-mcp",
+            "path": "./translations/extensions/anysphere.cursor-mcp.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-ndjson-ingest",
+            "path": "./translations/extensions/anysphere.cursor-ndjson-ingest.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-polyfills-remote",
+            "path": "./translations/extensions/anysphere.cursor-polyfills-remote.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-protobuf",
+            "path": "./translations/extensions/anysphere.cursor-protobuf.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-resolver",
+            "path": "./translations/extensions/anysphere.cursor-resolver.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-resolver-helper",
+            "path": "./translations/extensions/anysphere.cursor-resolver-helper.i18n.json"
+          },
+          {
+            "id": "anysphere.cursor-socket",
+            "path": "./translations/extensions/anysphere.cursor-socket.i18n.json"
+          },
+          {
+            "id": "cursor.cursor-browser-automation",
+            "path": "./translations/extensions/cursor.cursor-browser-automation.i18n.json"
+          },
+          {
+            "id": "cursor.cursor-computer-use",
+            "path": "./translations/extensions/cursor.cursor-computer-use.i18n.json"
+          },
+          {
+            "id": "everysphere.worktree-textmate",
+            "path": "./translations/extensions/everysphere.worktree-textmate.i18n.json"
+          },
+          {
+            "id": "TypeScriptTeam.native-preview",
+            "path": "./translations/extensions/TypeScriptTeam.native-preview.i18n.json"
+          },
+          {
+            "id": "ms-python.isort",
+            "path": "./translations/extensions/ms-python.isort.i18n.json"
+          },
+          {
+            "id": "ms-python.black-formatter",
+            "path": "./translations/extensions/ms-python.black-formatter.i18n.json"
+          },
+          {
+            "id": "vscjava.vscode-java-debug",
+            "path": "./translations/extensions/vscjava.vscode-java-debug.i18n.json"
+          },
+          {
+            "id": "vscjava.vscode-java-dependency",
+            "path": "./translations/extensions/vscjava.vscode-java-dependency.i18n.json"
           }
         ]
       }

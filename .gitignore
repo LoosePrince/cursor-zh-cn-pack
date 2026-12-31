@@ -15,7 +15,9 @@ artifacts/
 baselines/
 reports/untranslated-*.json
 reports/workbench-untranslated.*
+reports/workbench-untranslated.*-*
 reports/workbench-patch-source-candidates.*
+reports/workbench-patch-source-candidates-*.*
 data/workbench-patches.staging.json
 
 # Logs

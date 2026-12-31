@@ -131,11 +131,17 @@ export async function applyNlsMessagePatch(root: string, context: vscode.Extensi
 
   for (let index = 0; index < rules.length; index += 1) {
     const rule = rules[index];
-    const messageIndex = locationIndex.get(locationKey(rule));
-    if (messageIndex !== undefined && patchedMessages[messageIndex] === rule.source) {
-      patchedMessages[messageIndex] = rule.target;
+    const messageIndexes = locationIndex.get(locationKey(rule)) ?? [];
+    let applied = false;
+    for (const messageIndex of messageIndexes) {
+      if (patchedMessages[messageIndex] === rule.source) {
+        patchedMessages[messageIndex] = rule.target;
+        appliedOccurrences += 1;
+        applied = true;
+      }
+    }
+    if (applied) {
       appliedRuleIds.push(rule.id);
-      appliedOccurrences += 1;
     }
 
     if ((index + 1) % 10 === 0 || index + 1 === rules.length) {
@@ -224,9 +230,15 @@ export async function unapplyNlsMessagePatch(root: string, context: vscode.Exten
 
   for (let index = 0; index < rules.length; index += 1) {
     const rule = rules[index];
-    const messageIndex = locationIndex.get(locationKey(rule));
-    if (messageIndex !== undefined && restoredMessages[messageIndex] === rule.target) {
-      restoredMessages[messageIndex] = rule.source;
+    const messageIndexes = locationIndex.get(locationKey(rule)) ?? [];
+    let unapplied = false;
+    for (const messageIndex of messageIndexes) {
+      if (restoredMessages[messageIndex] === rule.target) {
+        restoredMessages[messageIndex] = rule.source;
+        unapplied = true;
+      }
+    }
+    if (unapplied) {
       unappliedRuleIds.push(rule.id);
     }
 
@@ -371,17 +383,23 @@ async function scanInstallNlsMessages(
 
   for (let index = 0; index < rules.length; index += 1) {
     const rule = rules[index];
-    const messageIndex = locationIndex.get(locationKey(rule));
-    if (messageIndex === undefined) {
+    const messageIndexes = locationIndex.get(locationKey(rule));
+    if (!messageIndexes || messageIndexes.length === 0) {
       missingRuleIds.push(rule.id);
       statuses.push({ id: rule.id, sourceHits: 0, targetHits: 0 });
     } else {
-      const message = messages[messageIndex];
-      statuses.push({
-        id: rule.id,
-        sourceHits: message === rule.source ? 1 : 0,
-        targetHits: message === rule.target ? 1 : 0
-      });
+      let sourceHits = 0;
+      let targetHits = 0;
+      for (const messageIndex of messageIndexes) {
+        const message = messages[messageIndex];
+        if (message === rule.source) {
+          sourceHits += 1;
+        }
+        if (message === rule.target) {
+          targetHits += 1;
+        }
+      }
+      statuses.push({ id: rule.id, sourceHits, targetHits });
     }
 
     if ((index + 1) % 10 === 0 || index + 1 === rules.length) {
@@ -451,8 +469,18 @@ async function readMessages(messagesPath: string): Promise<string[]> {
   return messages;
 }
 
-function indexLocations(locations: readonly NlsMessageLocation[]): Map<string, number> {
-  return new Map(locations.map(location => [locationKey(location), location.index]));
+function indexLocations(locations: readonly NlsMessageLocation[]): Map<string, number[]> {
+  const index = new Map<string, number[]>();
+  for (const location of locations) {
+    const key = locationKey(location);
+    const indexes = index.get(key);
+    if (indexes) {
+      indexes.push(location.index);
+    } else {
+      index.set(key, [location.index]);
+    }
+  }
+  return index;
 }
 
 function locationKey(value: Pick<NlsMessageLocation, 'module' | 'key'>): string {
@@ -565,13 +593,20 @@ function getNlsMessageStatus(
   let matchedRules = 0;
 
   for (const rule of rules) {
-    const messageIndex = locationIndex.get(locationKey(rule));
-    const message = messageIndex === undefined ? undefined : messages[messageIndex];
-    const sourceHit = message === rule.source ? 1 : 0;
-    const targetHit = message === rule.target ? 1 : 0;
-    sourceHits += sourceHit;
-    targetHits += targetHit;
-    if (sourceHit > 0 || targetHit > 0) {
+    const messageIndexes = locationIndex.get(locationKey(rule)) ?? [];
+    let ruleMatched = false;
+    for (const messageIndex of messageIndexes) {
+      const message = messages[messageIndex];
+      if (message === rule.source) {
+        sourceHits += 1;
+        ruleMatched = true;
+      }
+      if (message === rule.target) {
+        targetHits += 1;
+        ruleMatched = true;
+      }
+    }
+    if (ruleMatched) {
       matchedRules += 1;
     }
   }

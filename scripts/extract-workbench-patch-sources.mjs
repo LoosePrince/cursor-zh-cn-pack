@@ -75,10 +75,15 @@ function parseArgs(argv) {
     scope: 'settings',
     minConfidence: 'high',
     includeApplied: false,
-    staging: true
+    staging: true,
+    bundle: 'desktop'
   };
 
   for (const arg of argv) {
+    if (arg.startsWith('--bundle=')) {
+      options.bundle = arg.slice('--bundle='.length);
+      continue;
+    }
     if (arg.startsWith('--scope=')) {
       options.scope = arg.slice('--scope='.length);
       continue;
@@ -118,6 +123,7 @@ function printHelp() {
   - HTML 模板：Re()/ot()、Mr 三元表达式、页面标题
 
 选项:
+  --bundle=desktop|glass|automations|chats|anysphere-ui|xai-commerce  选择要扫描的 workbench bundle，默认 desktop
   --scope=settings|all     默认 settings，仅保留设置页相关上下文
   --min-confidence=high|medium|low
   --include-applied        输出中保留已应用/已收录项
@@ -615,12 +621,40 @@ function escapeMarkdownCell(value) {
   return value.replace(/\|/g, '\\|').replace(/`/g, '\\`');
 }
 
+function resolveBundleFileName(bundle) {
+  switch (bundle) {
+    case 'desktop':
+      return 'workbench.desktop.main.js';
+    case 'glass':
+      return 'workbench.glass.main.js';
+    case 'automations':
+      return 'workbench.anysphere-ui-automations.js';
+    case 'chats':
+      return 'workbench.chats.js';
+    case 'anysphere-ui':
+      return 'workbench.anysphere-ui.js';
+    case 'xai-commerce':
+      return 'workbench.xai-commerce-prepaid.js';
+    default:
+      throw new Error(`未知 bundle: ${bundle}（可选 desktop、glass、automations、chats、anysphere-ui、xai-commerce）`);
+  }
+}
+
+function reportFileNames(bundle, extension) {
+  const suffix = bundle === 'desktop' ? '' : `-${bundle}`;
+  return {
+    json: path.join(reportsDir, `workbench-patch-source-candidates${suffix}.json`),
+    markdown: path.join(reportsDir, `workbench-patch-source-candidates${suffix}.md`)
+  };
+}
+
 async function writeMarkdownReport({ appDir, workbenchPath, candidates, options }) {
   const lines = [
     '# workbench 补丁 source 候选表',
     '',
     `- Cursor 应用目录：\`${appDir}\``,
     `- 扫描文件：\`${workbenchPath}\``,
+    `- 目标 bundle：\`${options.bundle}\``,
     `- 范围：\`${options.scope}\``,
     `- 最低置信度：\`${options.minConfidence}\``,
     `- 候选条数：${candidates.length}`,
@@ -643,7 +677,8 @@ async function writeMarkdownReport({ appDir, workbenchPath, candidates, options 
     '完整 JSON（含完整 `source` 字段）见 `reports/workbench-patch-source-candidates.json`。'
   ];
 
-  await fs.writeFile(path.join(reportsDir, 'workbench-patch-source-candidates.md'), `${lines.join('\n')}\n`, 'utf8');
+  const files = reportFileNames(options.bundle, 'md');
+  await fs.writeFile(files.markdown, `${lines.join('\n')}\n`, 'utf8');
 }
 
 async function main() {
@@ -653,13 +688,15 @@ async function main() {
     return;
   }
 
-  const { appDir, workbenchPath } = await resolveWorkbenchPath(options.cursorRoot);
-  const [config, patches, policy, workbenchSource] = await Promise.all([
+  const { appDir, workbenchPath: desktopWorkbenchPath } = await resolveWorkbenchPath(options.cursorRoot);
+  const workbenchPath = path.join(appDir, 'out', 'vs', 'workbench', resolveBundleFileName(options.bundle));
+  const workbenchSource = await fs.readFile(workbenchPath, 'utf8');
+  const [config, patches, policy] = await Promise.all([
     readJson(configPath),
     readJson(patchesPath),
-    readJson(policyPath),
-    fs.readFile(workbenchPath, 'utf8')
+    readJson(policyPath)
   ]);
+  void desktopWorkbenchPath;
 
   const candidates = extractCandidates({
     workbenchSource,
@@ -693,7 +730,8 @@ async function main() {
     candidates
   };
 
-  await writeJson(path.join(reportsDir, 'workbench-patch-source-candidates.json'), report);
+  const files = reportFileNames(options.bundle, 'json');
+  await writeJson(files.json, report);
   await writeMarkdownReport({ appDir, workbenchPath, candidates, options });
 
   if (options.staging) {
@@ -706,18 +744,20 @@ async function main() {
         target: item.target || '',
         note: `auto-extracted; kind=${item.kind}; status=${item.status}; innerText=${item.innerText}`
       }));
-    await writeJson(path.join(projectRoot, 'data', 'workbench-patches.staging.json'), staging);
+    const stagingName = options.bundle === 'desktop' ? 'workbench-patches.staging.json' : `workbench-patches.staging.${options.bundle}.json`;
+    await writeJson(path.join(projectRoot, 'data', stagingName), staging);
   }
 
-  console.log(`扫描完成：${candidates.length} 条 source 候选`);
+  console.log(`扫描完成：${candidates.length} 条 source 候选（bundle=${options.bundle}）`);
   console.log(`  missing: ${summary.missing}`);
   console.log(`  covered-unapplied: ${summary.coveredUnapplied}`);
   console.log(`  high confidence: ${summary.highConfidence}`);
   console.log(`  by kind: ${JSON.stringify(summary.byKind)}`);
-  console.log(`JSON: ${path.join(reportsDir, 'workbench-patch-source-candidates.json')}`);
-  console.log(`Markdown: ${path.join(reportsDir, 'workbench-patch-source-candidates.md')}`);
+  console.log(`JSON: ${files.json}`);
+  console.log(`Markdown: ${files.markdown}`);
   if (options.staging) {
-    console.log(`Staging: ${path.join(projectRoot, 'data', 'workbench-patches.staging.json')}`);
+    const stagingName = options.bundle === 'desktop' ? 'workbench-patches.staging.json' : `workbench-patches.staging.${options.bundle}.json`;
+    console.log(`Staging: ${path.join(projectRoot, 'data', stagingName)}`);
   }
 }
 

@@ -1,0 +1,15 @@
+{
+  "": [
+    "Generated for Cursor-specific resources by cursor-zh-cn-pack.",
+    "VS Code base translations are delegated to MS-CEINTL.vscode-language-pack-zh-hans."
+  ],
+  "version": "1.0.0",
+  "contents": {
+    "package": {
+      "displayName": "{productName}",
+      "description": "处理深链 URI。",
+      "commands.cursor-deeplink.debug.triggerDeeplink.title": "调试：触发任意深链",
+      "commands.cursor-deeplink.debug.triggerDeeplink.category": "{productName} 深链"
+    }
+  }
+}

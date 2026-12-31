@@ -1,0 +1,13 @@
+{
+  "": [
+    "Generated for Cursor-specific resources by cursor-zh-cn-pack.",
+    "VS Code base translations are delegated to MS-CEINTL.vscode-language-pack-zh-hans."
+  ],
+  "version": "1.0.0",
+  "contents": {
+    "package": {
+      "displayName": "Cursor 计算机使用",
+      "description": "Cursor 中的计算机使用"
+    }
+  }
+}

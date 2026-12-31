@@ -1,0 +1,28 @@
+{
+  "": [
+    "Generated for third-party/built-in extension manifest localization by cursor-zh-cn-pack.",
+    "VS Code base translations are delegated to MS-CEINTL.vscode-language-pack-zh-hans."
+  ],
+  "version": "1.0.0",
+  "contents": {
+    "package": {
+      "extension.description": "使用 Black 格式化程序为 Python 文件提供格式化支持。",
+      "command.restartServer": "重启服务器",
+      "settings.args.description": "传递给 Black 的参数，用于格式化 Python 文件。每个参数应在数组中作为单独的字符串提供。\n 示例：\n `\"black-formatter.args\" = [\"--config\", \"<file>\"]`",
+      "settings.cwd.description": "设置使用 Black 格式化 Python 文件时使用的当前工作目录。默认使用工作区根目录 `${workspaceFolder}`。你可以将其设置为 `${fileDirname}`，以使用正在格式化的文件的父文件夹作为 Black 的工作目录。",
+      "settings.path.description": "扩展使用 Black 格式化 Python 文件时要使用的路径或命令。接受单个或多个字符串组成的数组。如果传递的是命令，每个参数应在数组中作为单独的字符串提供。如果设置为 `[\"black\"]`，将使用 `PATH` 环境变量中可用的 Black 版本。注意：使用此选项可能会降低格式化速度。\n  示例：\n  - `[\"~/global_env/black\"]` \n  - `[\"conda\", \"run\", \"-n\", \"lint_env\", \"python\", \"-m\", \"black\"]`",
+      "settings.importStrategy.description": "定义用于格式化 Python 文件的 Black 格式化程序二进制文件。设置为 `useBundled` 时，扩展将使用随扩展一起提供的 Black 格式化程序二进制文件。设置为 `fromEnvironment` 时，扩展将尝试使用当前所选环境中可用的 Black 格式化程序二进制文件及其所有依赖项。**注意**：如果扩展在所选环境中找不到有效的 Black 格式化程序二进制文件，将回退使用随扩展提供的二进制文件。`black-formatter.path` 设置优先并覆盖 `black-formatter.importStrategy` 的行为。",
+      "settings.importStrategy.useBundled.description": "始终使用 Black 的捆绑版本格式化 Python 文件。",
+      "settings.importStrategy.fromEnvironment.description": "使用所选 Python 环境中的 Black 二进制文件。如果扩展找不到有效的 Black 二进制文件，将回退使用 Black 的捆绑版本。",
+      "settings.interpreter.description": "用于启动 Black 服务器及任何子进程的 Python 可执行文件路径或命令。接受单个或多个字符串组成的数组。设置为 `[]` 时，扩展将使用所选 Python 解释器的路径。如果传递的是命令，每个参数应在数组中作为单独的字符串提供。",
+      "settings.serverTransport.description": "选择 Black 服务器使用的传输协议。设置为 `stdio` 时，扩展将使用标准输入/输出流与 Black 服务器通信。设置为 `pipe` 时，扩展将使用命名管道（Windows）或 Unix 域套接字（Linux/Mac）与 Black 服务器通信。`stdio` 传输协议是大多数用户的默认和推荐选项。",
+      "settings.serverTransport.stdio.description": "使用标准输入/输出流与 Black 服务器通信。",
+      "settings.serverTransport.pipe.description": "使用命名管道（Windows）和 Unix 域套接字（Linux/Mac）与 Black 服务器通信。",
+      "settings.showNotifications.description": "控制此扩展何时显示通知。",
+      "settings.showNotifications.off.description": "关闭所有通知，格式化 Python 文件时的任何错误或警告仍可在日志中查看。",
+      "settings.showNotifications.onError.description": "仅在格式化 Python 文件出错时显示通知。",
+      "settings.showNotifications.onWarning.description": "格式化 Python 文件时出现任何错误和警告都显示通知。",
+      "settings.showNotifications.always.description": "格式化 Python 文件时，服务器选择显示的任何内容都会显示通知。"
+    }
+  }
+}

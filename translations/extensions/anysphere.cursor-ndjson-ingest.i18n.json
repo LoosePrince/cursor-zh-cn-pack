@@ -1,0 +1,21 @@
+{
+  "": [
+    "Generated for Cursor-specific resources by cursor-zh-cn-pack.",
+    "VS Code base translations are delegated to MS-CEINTL.vscode-language-pack-zh-hans."
+  ],
+  "version": "1.0.0",
+  "contents": {
+    "package": {
+      "displayName": "{productName} NDJSON 摄取",
+      "description": "用于将 NDJSON 日志摄取到 workspace/.cursor/debug.log 的 HTTP 服务器",
+      "commands.cursor.ndjsonIngest.start.title": "{productName} NDJSON 摄取：启动服务器",
+      "commands.cursor.ndjsonIngest.stop.title": "{productName} NDJSON 摄取：停止服务器",
+      "commands.cursor.ndjsonIngest.copyCurl.title": "{productName} NDJSON 摄取：复制 curl 命令",
+      "commands.cursor.ndjsonIngest.reassignPort.title": "{productName} NDJSON 摄取：重新分配端口并重启服务器",
+      "commands.cursor.ndjsonIngest.showStatus.title": "{productName} NDJSON 摄取：显示服务器信息",
+      "configuration.title": "NDJSON 摄取",
+      "configuration.ndjson.port.description": "NDJSON 摄取服务器的端口。设为 0 时将在 7242-7942 范围内自动分配。",
+      "configuration.ndjson.bindAddress.description": "要绑定 NDJSON 摄取服务器的地址。\n警告：将其设置为非 localhost 地址（例如 0.0.0.0）会将该端点暴露到外部网络，这可能很危险，因为会允许远程访问日志摄取端点。"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "": [
+    "Generated for Cursor-specific resources by cursor-zh-cn-pack.",
+    "VS Code base translations are delegated to MS-CEINTL.vscode-language-pack-zh-hans."
+  ],
+  "version": "1.0.0",
+  "contents": {
+    "package": {
+      "description": "在 AgentExec 扩展宿主中托管 {productName} 智能体编排",
+      "commands.cursorAgentHost.developer.compareStoresOnce.title": "比较 Agent Host 存储（一次）",
+      "commands.cursorAgentHost.developer.compareStoresOnce.category": "开发者",
+      "commands.cursorAgentHost.developer.migrateLegacyChats.title": "将旧版聊天迁移到 Agent Host 存储",
+      "commands.cursorAgentHost.developer.migrateLegacyChats.category": "开发者",
+      "commands.cursorAgentHost.llmGateway.refreshModels.title": "刷新网关模型",
+      "commands.cursorAgentHost.llmGateway.refreshModels.category": "LLM 网关",
+      "configuration.title": "Cursor Agent Host",
+      "configuration.cursorAgentHost.experimentalHostOwnedSessionStorage.description": "实验性功能。将新的智能体聊天存储在由 Agent Host 拥有、位于扩展全局存储下的按会话数据库中，并镜像渲染器存储的每次写入；现有聊天保持原位。在 Agent Host 启动时读取，因此更改需重新加载窗口后生效。环境变量 CURSOR_AGENT_HOST_OWNED_SESSION_STORAGE（1 或 true）也会开启此功能。",
+      "configuration.cursorAgentHost.experimentalLegacyMigration.description": "实验性功能。控制 Agent Host 启动后是否将此配置文件中由渲染器拥有的聊天一次性迁移到宿主拥有的按会话存储中。需要开启宿主拥有的会话存储。在 Agent Host 启动时读取，因此更改需重新加载窗口后生效。环境变量 CURSOR_AGENT_HOST_LEGACY_MIGRATION（dry-run 或 migrate）会覆盖此设置。",
+      "configuration.cursorAgentHost.remoteInferenceRoute.description": "控制 Agent Host 在远程窗口（Remote-SSH、WSL、容器）中如何路由 AgentService。枚举形态与 remote.SSH.localServerDownload 相同。可被机器级设置覆盖，因此每个远程的 settings.json 可以针对单台机器强制 always 或 never。本地窗口会忽略此设置。在 Agent Host 启动时读取一次；更改需重新加载窗口后生效。在私有推理远程上 always 会被忽略，因为本地跳转不经过 CPI。"
+    }
+  }
+}

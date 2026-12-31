@@ -12,9 +12,13 @@ import { countOccurrences, countOccurrencesForPatterns } from './stringPatchUtil
 const metadataKey = 'cursorZhCn.workbenchPatchMetadata';
 const desktopBackupFilePrefix = 'workbench.desktop.main.js.cursor-zh-cn-pack.';
 const glassBackupFilePrefix = 'workbench.glass.main.js.cursor-zh-cn-pack.';
-const backupFilePrefixes = [desktopBackupFilePrefix, glassBackupFilePrefix] as const;
+const automationsBackupFilePrefix = 'workbench.anysphere-ui-automations.js.cursor-zh-cn-pack.';
+const chatsBackupFilePrefix = 'workbench.chats.js.cursor-zh-cn-pack.';
+const anysphereUiBackupFilePrefix = 'workbench.anysphere-ui.js.cursor-zh-cn-pack.';
+const xaiCommerceBackupFilePrefix = 'workbench.xai-commerce-prepaid.js.cursor-zh-cn-pack.';
+const backupFilePrefixes = [desktopBackupFilePrefix, glassBackupFilePrefix, automationsBackupFilePrefix, chatsBackupFilePrefix, anysphereUiBackupFilePrefix, xaiCommerceBackupFilePrefix] as const;
 
-type WorkbenchPatchTargetId = 'desktop' | 'glass';
+type WorkbenchPatchTargetId = 'desktop' | 'glass' | 'automations' | 'chats' | 'anysphere-ui' | 'xai-commerce';
 
 interface WorkbenchPatchTarget {
   readonly id: WorkbenchPatchTargetId;
@@ -597,6 +601,42 @@ function resolveWorkbenchPatchTargets(install: CursorInstall): readonly Workbenc
     });
   }
 
+  if (install.automationsWorkbenchPath) {
+    targets.push({
+      id: 'automations',
+      filePath: install.automationsWorkbenchPath,
+      backupFilePrefix: automationsBackupFilePrefix,
+      label: 'workbench.anysphere-ui-automations.js'
+    });
+  }
+
+  if (install.chatsWorkbenchPath) {
+    targets.push({
+      id: 'chats',
+      filePath: install.chatsWorkbenchPath,
+      backupFilePrefix: chatsBackupFilePrefix,
+      label: 'workbench.chats.js'
+    });
+  }
+
+  if (install.anysphereUiWorkbenchPath) {
+    targets.push({
+      id: 'anysphere-ui',
+      filePath: install.anysphereUiWorkbenchPath,
+      backupFilePrefix: anysphereUiBackupFilePrefix,
+      label: 'workbench.anysphere-ui.js'
+    });
+  }
+
+  if (install.xaiCommerceWorkbenchPath) {
+    targets.push({
+      id: 'xai-commerce',
+      filePath: install.xaiCommerceWorkbenchPath,
+      backupFilePrefix: xaiCommerceBackupFilePrefix,
+      label: 'workbench.xai-commerce-prepaid.js'
+    });
+  }
+
   return targets;
 }
 
@@ -607,6 +647,22 @@ function formatPatchFilePaths(targets: readonly WorkbenchPatchTarget[]): string 
 function getPatchTargetFromBackupName(name: string, install: CursorInstall): WorkbenchPatchTarget | undefined {
   if (name.startsWith(glassBackupFilePrefix)) {
     return resolveWorkbenchPatchTargets(install).find(target => target.id === 'glass');
+  }
+
+  if (name.startsWith(automationsBackupFilePrefix)) {
+    return resolveWorkbenchPatchTargets(install).find(target => target.id === 'automations');
+  }
+
+  if (name.startsWith(chatsBackupFilePrefix)) {
+    return resolveWorkbenchPatchTargets(install).find(target => target.id === 'chats');
+  }
+
+  if (name.startsWith(anysphereUiBackupFilePrefix)) {
+    return resolveWorkbenchPatchTargets(install).find(target => target.id === 'anysphere-ui');
+  }
+
+  if (name.startsWith(xaiCommerceBackupFilePrefix)) {
+    return resolveWorkbenchPatchTargets(install).find(target => target.id === 'xai-commerce');
   }
 
   return resolveWorkbenchPatchTargets(install).find(target => target.id === 'desktop');

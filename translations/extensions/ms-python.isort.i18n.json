@@ -1,0 +1,29 @@
+{
+  "": [
+    "Generated for third-party/built-in extension manifest localization by cursor-zh-cn-pack.",
+    "VS Code base translations are delegated to MS-CEINTL.vscode-language-pack-zh-hans."
+  ],
+  "version": "1.0.0",
+  "contents": {
+    "package": {
+      "extension.description": "使用 isort 为 Python 文件提供导入整理支持。",
+      "command.restartServer": "重启服务器",
+      "settings.args.description": "传递给 isort 的参数，用于整理 Python 文件中的导入。每个参数应在数组中作为单独的字符串提供。<br> 示例：<br> `\"isort.args\" : [\"--settings-file\", \"<file>\"]`",
+      "settings.cwd.description": "设置 isort 的工作目录。支持的变量：`${workspaceFolder}`（工作区根目录）和 `${fileDirname}`（当前文件所在目录）。",
+      "settings.check.description": "是否对打开的 Python 文件运行 `isort --check`，并在“问题”窗口中将排序问题报告为“提示”。你可以更新 `isort.severity` 以更高严重性显示排序问题。",
+      "settings.severity.description": "isort 的消息类型到 VS Code 诊断严重性级别（如“问题”窗口中所显示）的映射。",
+      "settings.serverEnabled.description": "**实验性**设置，用于控制是否以类似服务器模式运行 isort。默认情况下 `isort` 在 LSP 服务器后面运行，但你可以禁用此设置以直接运行 isort。禁用此设置还会禁用通过代码操作或组织导入进行的导入排序，但你仍可通过 **isort: 排序导入** 命令对导入进行排序。",
+      "settings.path.description": "此扩展要使用的 isort 二进制文件路径。注意：这可能会降低格式化速度。<br> 示例：<br>- `\"isort.path\" : [\"~/global_env/isort\"]` <br> - `\"isort.path\" : [\"conda\", \"run\", \"-n\", \"lint_env\", \"python\", \"-m\", \"isort\"]`。",
+      "settings.importStrategy.description": "定义用于检查 Python 文件的 isort 二进制文件。设置为 `useBundled` 时，扩展将使用随扩展一起提供的 isort 二进制文件。设置为 `fromEnvironment` 时，扩展将尝试使用当前所选环境中可用的 isort 二进制文件及其所有依赖项。注意：如果扩展在所选环境中找不到有效的 isort 二进制文件，将回退使用随扩展提供的 isort 二进制文件。当此设置为 `fromEnvironment` 时，`isort.path` 设置也可能被忽略。",
+      "settings.importStrategy.useBundled.description": "始终使用随扩展提供的 isort 捆绑版本。",
+      "settings.importStrategy.fromEnvironment.description": "使用所选环境中的 isort。如果扩展找不到有效的 isort 二进制文件，将回退使用 isort 捆绑版本。",
+      "settings.interpreter.description": "用于启动 isort 服务器及任何子进程的 Python 可执行文件路径或命令。接受单个或多个字符串组成的数组。设置为 `[]` 时，扩展将使用所选 Python 解释器的路径。",
+      "settings.showNotifications.description": "控制此扩展何时显示通知。可接受的值为 `onError`、`onWarning`、`always` 和 `off`。",
+      "settings.showNotifications.off.description": "从不显示通知。任何错误或警告仍可在日志中查看。",
+      "settings.showNotifications.onError.description": "显示错误通知。",
+      "settings.showNotifications.onWarning.description": "显示错误和警告通知。",
+      "settings.showNotifications.always.description": "显示所有通知。",
+      "settings.extraPaths.description": "运行 isort 时添加到 Python 路径的额外目录。这对于 monorepo 子目录或工作区根目录之外的共享库很有用。如果未设置，则回退到 `python.analysis.extraPaths`。"
+    }
+  }
+}

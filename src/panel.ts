@@ -668,10 +668,10 @@ function getHtml(webview: vscode.Webview, state: ManagerState): string {
     <section class="two-col">
       <div class="targets">
         ${renderTargetCard({
-          title: 'Workbench / 智能体窗口补丁',
+          title: 'Workbench / 智能体窗口 / 自动化 / 扩展界面补丁',
           helpId: 'workbench-patch',
-          targetName: 'workbench.desktop.main.js + workbench.glass.main.js',
-          filePath: patch?.filePath ?? [install?.workbenchPath, install?.glassWorkbenchPath].filter(Boolean).join('\n'),
+          targetName: 'workbench.desktop.main.js + workbench.glass.main.js + workbench.anysphere-ui-automations.js + workbench.chats.js + workbench.anysphere-ui.js + workbench.xai-commerce-prepaid.js',
+          filePath: patch?.filePath ?? [install?.workbenchPath, install?.glassWorkbenchPath, install?.automationsWorkbenchPath, install?.chatsWorkbenchPath, install?.anysphereUiWorkbenchPath, install?.xaiCommerceWorkbenchPath].filter(Boolean).join('\n'),
           scan: patch,
           patchStatusText
         })}
@@ -965,7 +965,7 @@ function renderProblems(problems: readonly string[]): string {
 }
 
 function renderKeyFiles(install: CursorInstall | undefined, patch: PatchScanResult | undefined, nlsPatch: NlsMessagePatchScanResult | undefined): string {
-  const paths = [install?.workbenchPath, install?.glassWorkbenchPath].filter((value): value is string => Boolean(value));
+  const paths = [install?.workbenchPath, install?.glassWorkbenchPath, install?.automationsWorkbenchPath, install?.chatsWorkbenchPath, install?.anysphereUiWorkbenchPath, install?.xaiCommerceWorkbenchPath].filter((value): value is string => Boolean(value));
   const workbenchPaths = patch?.filePath ?? (paths.length > 0 ? paths.join('\n') : '未确认');
 
   return `<section class="panel-card">
@@ -1011,14 +1011,14 @@ function getHelpItems(): Record<string, { title: string; lead: string; points: r
       points: ['第 1 步确认 Cursor 安装位置。', '第 2 步读取两个目标文件的当前状态。', '第 3 步应用补丁并自动备份。', '第 4 步启动独立助手清理运行时状态并重新打开 Cursor。', '第 5 步仅在需要回退时使用备份恢复。']
     },
     'step-locate': { title: '步骤 1：识别目录', lead: '确认补丁要作用在哪个 Cursor 安装。', points: ['推荐先点一键识别。', '如果电脑里有多个 Cursor 或识别失败，再手动选择。', '目录无效时会显示具体问题。'] },
-    'step-scan': { title: '步骤 2：扫描状态', lead: '扫描不会写入文件，只读取状态。', points: ['会同时检查 Workbench 主界面和 NLS 消息表。', '会统计英文源、中文目标和可用备份。', '扫描结果用于判断下一步是否需要应用或恢复。'] },
+    'step-scan': { title: '步骤 2：扫描状态', lead: '扫描不会写入文件，只读取状态。', points: ['会同时检查 Workbench 主界面、智能体窗口、自动化界面、Chats 界面、扩展界面（anysphere-ui）、充值/账单界面（xai-commerce-prepaid）和 NLS 消息表。', '会统计英文源、中文目标和可用备份。', '扫描结果用于判断下一步是否需要应用或恢复。'] },
     'step-apply': { title: '步骤 3：应用补丁', lead: '真正写入汉化内容的步骤。', points: ['写入前会备份目标文件。', '规则按模块和上下文匹配，不做裸词替换。', '如果已经应用过，会尽量保持幂等，不重复破坏文件。'] },
     'step-restart': { title: '步骤 4：重启并清理', lead: 'Cursor 已加载的界面资源不会自动刷新。', points: ['应用、卸载、恢复后都建议完全退出 Cursor 再打开。', '如果只是关闭窗口但后台进程仍在，可能仍看到旧界面。', '一键重启并清理会启动独立助手：先关闭当前识别安装对应的 Cursor.exe，再清理 state.vscdb UI 缓存，最后重新启动同一个 Cursor.exe。'] },
     'step-restore': { title: '步骤 5：恢复备份', lead: '需要回退时再使用。', points: ['Workbench 备份只恢复 Workbench。', 'NLS 备份只恢复 NLS 消息表。', '恢复前也会生成安全快照，方便再次回退。'] },
     'workbench-patch': {
       title: 'Workbench 主界面补丁',
-      lead: '处理 Cursor 工作台主 bundle 中的私有硬编码 UI。',
-      points: ['目标通常是 out/vs/workbench/workbench.desktop.main.js。', '适合处理按钮、菜单、面板标题、提示文字等 bundle 内文本。', '不会覆盖 VS Code 官方语言包能正常处理的通用文本。']
+      lead: '处理 Cursor 工作台主 bundle 与私有界面 bundle 中的硬编码 UI。',
+      points: ['目标是 out/vs/workbench/workbench.desktop.main.js、workbench.glass.main.js（存在时）、workbench.anysphere-ui-automations.js（存在时）、workbench.chats.js（存在时）、workbench.anysphere-ui.js（存在时）与 workbench.xai-commerce-prepaid.js（存在时，仅 Cursor 自有充值/账单界面文案）。', '适合处理按钮、菜单、面板标题、提示文字等 bundle 内文本。', '不会覆盖 VS Code 官方语言包能正常处理的通用文本。']
     },
     'nls-patch': {
       title: 'NLS 消息表补丁',
@@ -1037,8 +1037,8 @@ function getHelpItems(): Record<string, { title: string; lead: string; points: r
     },
     'workbench-backup': {
       title: 'Workbench 备份恢复',
-      lead: '只用于恢复 workbench.desktop.main.js。',
-      points: ['优先选择标记为原始官方备份或当前补丁备份的记录。', '恢复前会保存当前文件作为安全快照。', '恢复后需要重启 Cursor。']
+      lead: '用于恢复 desktop、glass、automations、chats、anysphere-ui 或 xai-commerce 对应的 Workbench bundle。',
+      points: ['备份文件名包含目标 bundle 名，界面会按目标分别列出。', '优先选择标记为原始官方备份或当前补丁备份的记录。', '恢复前会保存当前文件作为安全快照，恢复后需要重启 Cursor。']
     },
     'nls-backup': {
       title: 'NLS 消息表备份恢复',
@@ -1058,7 +1058,7 @@ function getHelpItems(): Record<string, { title: string; lead: string; points: r
     'key-files': {
       title: '关键文件说明',
       lead: '这里展示本扩展实际关注的安装目录文件。',
-      points: ['Workbench 文件负责主界面 bundle 内硬编码文本。', 'NLS 消息表负责运行时消息表文本。', '如果某个英文不在这两个目标中，需要继续按安装目录反查来源。']
+      points: ['Workbench 文件负责主界面、智能体窗口与自动化 bundle 内的硬编码文本。', 'NLS 消息表负责运行时消息表文本。', '如果某个英文不在这两个目标中，需要继续按安装目录反查来源。']
     }
   };
 }

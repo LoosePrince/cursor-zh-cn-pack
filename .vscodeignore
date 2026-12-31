@@ -11,8 +11,8 @@ node_modules/sql.js/dist/*
 .github
 artifacts
 baselines
-reports/untranslated-*.json
-reports/workbench-untranslated.*
+reports/**
+data/workbench-patches.staging.json
 package-lock.json
 tsconfig.json
 src

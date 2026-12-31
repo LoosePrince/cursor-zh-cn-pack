@@ -12,6 +12,10 @@ export interface CursorInstallPaths {
   readonly nlsMessagesPath: string;
   readonly workbenchPath: string;
   readonly glassWorkbenchPath: string;
+  readonly automationsWorkbenchPath: string;
+  readonly chatsWorkbenchPath: string;
+  readonly anysphereUiWorkbenchPath: string;
+  readonly xaiCommerceWorkbenchPath: string;
 }
 
 export interface CursorInstall extends CursorInstallPaths {
@@ -130,7 +134,11 @@ export function getCursorPaths(root: string): CursorInstallPaths {
     nlsKeysPath: path.join(appRoot, 'out', 'nls.keys.json'),
     nlsMessagesPath: path.join(appRoot, 'out', 'nls.messages.json'),
     workbenchPath: path.join(appRoot, 'out', 'vs', 'workbench', 'workbench.desktop.main.js'),
-    glassWorkbenchPath: path.join(appRoot, 'out', 'vs', 'workbench', 'workbench.glass.main.js')
+    glassWorkbenchPath: path.join(appRoot, 'out', 'vs', 'workbench', 'workbench.glass.main.js'),
+    automationsWorkbenchPath: path.join(appRoot, 'out', 'vs', 'workbench', 'workbench.anysphere-ui-automations.js'),
+    chatsWorkbenchPath: path.join(appRoot, 'out', 'vs', 'workbench', 'workbench.chats.js'),
+    anysphereUiWorkbenchPath: path.join(appRoot, 'out', 'vs', 'workbench', 'workbench.anysphere-ui.js'),
+    xaiCommerceWorkbenchPath: path.join(appRoot, 'out', 'vs', 'workbench', 'workbench.xai-commerce-prepaid.js')
   };
 }
 

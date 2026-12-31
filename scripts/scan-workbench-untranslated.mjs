@@ -4,9 +4,36 @@ import { fileURLToPath } from 'node:url';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDir, '..');
-const cursorRootInput = process.argv[2] || process.env.CURSOR_ROOT || 'D:\\cursor';
+const cliArgs = process.argv.slice(2);
+const bundleArg = cliArgs.find(arg => arg.startsWith('--bundle='));
+const bundle = bundleArg ? bundleArg.slice('--bundle='.length) : 'desktop';
+const cursorRootInput = cliArgs.find(arg => !arg.startsWith('-')) || process.env.CURSOR_ROOT || 'D:\\cursor';
 const cursorRoot = path.resolve(cursorRootInput);
 const reportsDir = path.join(projectRoot, 'reports');
+
+function resolveBundleFileName(name) {
+  switch (name) {
+    case 'desktop':
+      return 'workbench.desktop.main.js';
+    case 'glass':
+      return 'workbench.glass.main.js';
+    case 'automations':
+      return 'workbench.anysphere-ui-automations.js';
+    case 'chats':
+      return 'workbench.chats.js';
+    case 'anysphere-ui':
+      return 'workbench.anysphere-ui.js';
+    case 'xai-commerce':
+      return 'workbench.xai-commerce-prepaid.js';
+    default:
+      throw new Error(`未知 bundle: ${name}（可选 desktop、glass、automations、chats、anysphere-ui、xai-commerce）`);
+  }
+}
+
+function reportPath(base) {
+  const suffix = bundle === 'desktop' ? '' : `-${bundle}`;
+  return path.join(reportsDir, `${base}${suffix}`);
+}
 const configPath = path.join(projectRoot, 'data', 'workbench-untranslated-scan-config.json');
 const patchesPath = path.join(projectRoot, 'data', 'workbench-patches.json');
 const needlesPath = path.join(projectRoot, 'data', 'workbench-hardcoded-needles.json');
@@ -319,10 +346,11 @@ function escapeMarkdownCell(value) {
 async function writeMarkdownReport({ appDir, workbenchPath, candidates, config }) {
   const limit = config.markdownCandidateLimit;
   const lines = [
-    '# workbench.desktop.main.js 未汉化硬编码字符串报告',
+    `# ${path.basename(workbenchPath)} 未汉化硬编码字符串报告`,
     '',
     `- Cursor 应用目录：\`${appDir}\``,
     `- 扫描文件：\`${workbenchPath}\``,
+    `- 目标 bundle：\`${bundle}\``,
     `- 候选字符串：${candidates.length}`,
     `- 高置信度：${candidates.filter((item) => item.confidence === 'high').length}`,
     `- 中置信度：${candidates.filter((item) => item.confidence === 'medium').length}`,
@@ -346,7 +374,7 @@ async function writeMarkdownReport({ appDir, workbenchPath, candidates, config }
     '- `tracked-needle` 表示原文已在 `data/workbench-hardcoded-needles.json` 中列为重点观察词。'
   ];
 
-  await fs.writeFile(path.join(reportsDir, 'workbench-untranslated.md'), `${lines.join('\n')}\n`, 'utf8');
+  await fs.writeFile(reportPath('workbench-untranslated.md'), `${lines.join('\n')}\n`, 'utf8');
 }
 
 async function main() {
@@ -356,14 +384,15 @@ async function main() {
     readJson(patchesPath),
     readJson(needlesPath)
   ]);
-  const workbenchPath = path.join(appDir, 'out', 'vs', 'workbench', 'workbench.desktop.main.js');
+  const workbenchPath = path.join(appDir, 'out', 'vs', 'workbench', resolveBundleFileName(bundle));
   const source = await fs.readFile(workbenchPath, 'utf8');
   const literals = extractStringLiterals(source);
   const candidates = buildCandidateReport({ source, literals, config, patches, needles });
 
-  await writeJson(path.join(reportsDir, 'workbench-untranslated.json'), {
+  await writeJson(reportPath('workbench-untranslated.json'), {
     appDir,
     workbenchPath,
+    bundle,
     scannedAt: new Date().toISOString(),
     totalStringLiterals: literals.length,
     candidateCount: candidates.length,
@@ -371,10 +400,11 @@ async function main() {
   });
   await writeMarkdownReport({ appDir, workbenchPath, candidates, config });
 
+  console.log(`目标 bundle：${bundle}`);
   console.log(`字符串字面量：${literals.length}`);
   console.log(`未汉化候选：${candidates.length}`);
-  console.log(`JSON 报告：${path.join(reportsDir, 'workbench-untranslated.json')}`);
-  console.log(`Markdown 报告：${path.join(reportsDir, 'workbench-untranslated.md')}`);
+  console.log(`JSON 报告：${reportPath('workbench-untranslated.json')}`);
+  console.log(`Markdown 报告：${reportPath('workbench-untranslated.md')}`);
 }
 
 main().catch((error) => {

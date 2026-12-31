@@ -4,12 +4,13 @@
     "VS Code base translations are delegated to MS-CEINTL.vscode-language-pack-zh-hans."
   ],
   "cursorExtensionIdPrefixes": [
-    "anysphere.cursor-"
+    "anysphere.cursor-",
+    "cursor.cursor-",
+    "everysphere."
   ],
   "cursorExtensionIds": [],
   "preferredExtensionOrder": [
     "anysphere.cursor-always-local",
-    "anysphere.cursor-retrieval",
-    "anysphere.cursor-shadow-workspace"
+    "anysphere.cursor-retrieval"
   ]
 }

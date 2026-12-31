@@ -1,0 +1,13 @@
+{
+  "": [
+    "Generated for Cursor-specific resources by cursor-zh-cn-pack.",
+    "VS Code base translations are delegated to MS-CEINTL.vscode-language-pack-zh-hans."
+  ],
+  "version": "1.0.0",
+  "contents": {
+    "package": {
+      "displayName": "工作树 TextMate 语法",
+      "description": "为 .cursor/worktrees 文件提供仅 TextMate 的语法高亮，而不激活语言服务器。"
+    }
+  }
+}

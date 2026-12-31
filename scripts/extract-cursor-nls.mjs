@@ -170,7 +170,7 @@ async function cleanupGeneratedTranslations() {
   }
 }
 
-async function listPackageNlsFiles(extensionsDir) {
+async function listCursorExtensionDirs(extensionsDir) {
   const entries = await fs.readdir(extensionsDir, { withFileTypes: true });
   const result = [];
 
@@ -179,8 +179,49 @@ async function listPackageNlsFiles(extensionsDir) {
     const extDir = path.join(extensionsDir, entry.name);
     const nlsPath = path.join(extDir, 'package.nls.json');
     const packagePath = path.join(extDir, 'package.json');
-    if ((await exists(nlsPath)) && (await exists(packagePath))) {
-      result.push({ extDir, nlsPath, packagePath });
+    if (await exists(packagePath)) {
+      result.push({ extDir, nlsPath, packagePath, hasNls: await exists(nlsPath) });
+    }
+  }
+
+  return result;
+}
+
+function extractManifestStrings(manifest) {
+  const result = {};
+  const add = (key, value) => {
+    if (typeof value === 'string' && /[A-Za-z]{2}/.test(value)) {
+      result[key] = value;
+    }
+  };
+
+  add('displayName', manifest.displayName);
+  add('description', manifest.description);
+  const contributes = manifest.contributes || {};
+  for (const command of contributes.commands || []) {
+    if (!command || typeof command.command !== 'string') continue;
+    add(`commands.${command.command}.title`, command.title);
+    add(`commands.${command.command}.category`, command.category);
+  }
+  const configurations = Array.isArray(contributes.configuration)
+    ? contributes.configuration
+    : contributes.configuration
+      ? [contributes.configuration]
+      : [];
+  for (const config of configurations) {
+    if (!config || typeof config !== 'object') continue;
+    add('configuration.title', config.title);
+    for (const [prop, definition] of Object.entries(config.properties || {})) {
+      if (!definition || typeof definition !== 'object') continue;
+      add(`configuration.${prop}.description`, definition.description);
+      add(`configuration.${prop}.markdownDescription`, definition.markdownDescription);
+    }
+  }
+  for (const views of Object.values(contributes.views || {})) {
+    for (const view of Array.isArray(views) ? views : []) {
+      if (view && typeof view.id === 'string') {
+        add(`views.${view.id}.name`, view.name);
+      }
     }
   }
 
@@ -189,7 +230,7 @@ async function listPackageNlsFiles(extensionsDir) {
 
 async function buildExtensionBundles(appDir) {
   const extensionsDir = path.join(appDir, 'extensions');
-  const files = await listPackageNlsFiles(extensionsDir);
+  const files = await listCursorExtensionDirs(extensionsDir);
   const generated = [];
   const skipped = [];
   const untranslated = [];
@@ -207,7 +248,9 @@ async function buildExtensionBundles(appDir) {
       continue;
     }
 
-    const packageNls = await readJson(file.nlsPath);
+    const packageNls = file.hasNls
+      ? await readJson(file.nlsPath)
+      : extractManifestStrings(manifest);
     const localizedPackage = translateObject(packageNls);
 
     const keyTotal = countStrings(packageNls);
@@ -226,7 +269,7 @@ async function buildExtensionBundles(appDir) {
     const outPath = path.join(projectRoot, 'translations', 'extensions', `${id}.i18n.json`);
 
     await writeJson(outPath, wrapLanguagePackContents({ package: localizedPackage }));
-    generated.push({ id, path: relPath, total: keyTotal, translated: keyTranslated });
+    generated.push({ id, path: relPath, total: keyTotal, translated: keyTranslated, source: file.hasNls ? 'package.nls.json' : 'manifest' });
   }
 
   generated.sort((a, b) => {
@@ -277,7 +320,8 @@ async function main() {
   await writeReports(extensionStats);
 
   console.log(`Cursor 专用扩展：${extensionStats.translated}/${extensionStats.total} (${percentage(extensionStats.translated, extensionStats.total)})`);
-  console.log(`生成 Cursor 专用扩展翻译文件：${extensionStats.generated.length} 个`);
+  const manifestOnly = extensionStats.generated.filter((item) => item.source === 'manifest').length;
+  console.log(`生成 Cursor 专用扩展翻译文件：${extensionStats.generated.length} 个（其中无 package.nls.json 的 manifest 提取：${manifestOnly} 个）`);
   console.log(`跳过官方/通用内置扩展翻译文件：${extensionStats.skipped.length} 个`);
   console.log(`未翻译样本：${path.join(projectRoot, 'reports', 'untranslated-extensions.json')}`);
 }
